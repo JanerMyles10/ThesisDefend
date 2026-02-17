@@ -1,0 +1,289 @@
+<!-- ✅ PAGE WRAPPER -->
+<div class="page-wrapper">
+
+  <!-- TOP HEADER & NAV -->
+  <div class="container-fluid top-header">
+    <div class="logo">
+      <h1>Maker's Magic ✨</h1>
+    </div>
+  </div>
+
+  <div class="sticky-nav">
+    <div class="nav-container">
+      <div class="user-menu">
+        <div class="user-toggle">
+          <i class="fas fa-user-circle" style="font-size: 1.5rem; margin-right: 5px;"></i>
+          <span>{{ name || 'Guest' }}</span> <i class="fas fa-caret-down"></i>
+        </div>
+        <div class="user-dropdown">
+          <a routerLink="/profile"><i class="fas fa-user-circle"></i> My Profile</a>
+          <a routerLink="/mypurchases"><i class="fas fa-money-check-dollar"></i> My Purchases</a>
+          <a *ngIf="isSeller" routerLink="/seller/dash"><i class="fas fa-store"></i> Your Shop</a>
+          <a *ngIf="!isSeller" routerLink="/create-shop"><i class="fas fa-store"></i> Create Shop</a>
+          <a href="javascript:void(0)" (click)="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" class="searchTerm" [(ngModel)]="searchTerm" placeholder="Search for handmade treasures...">
+        <button type="submit" class="searchButton">
+          <i class="fa fa-search"></i>
+        </button>
+      </div>
+
+      <div class="cart-icon" (click)="updateCart()">
+        <div class="icon-wrapper">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="cart-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+        </div>
+        <span class="cart-text">Save Item</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO BANNER -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <h2>Handcrafted with Love</h2>
+      <p>Support local artisans and find unique gifts.</p>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main-layout">
+    <div *ngIf="filteredProducts.length === 0" class="no-results">
+      <i class="fas fa-search"></i>
+      <h3>No products found</h3>
+      <p>We couldn't find any items matching "{{ searchTerm }}".</p>
+      <button class="btn-clear" (click)="searchTerm = ''">Clear Search</button>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <section class="products-grid" *ngIf="filteredProducts.length > 0">
+      <div class="product-card" 
+           *ngFor="let product of filteredProducts; let i = index"
+           [class.spotlight-card]="product.isBoosted">
+        
+        <div class="card-image">
+          <img [src]="product.imageUrl" [alt]="product.name" />
+          
+          <!-- ✅ Rocket for Boosted, Heart for Regular -->
+          <button class="status-icon-btn boosted" *ngIf="product.isBoosted">
+   <i class="fas fa-rocket"></i>
+</button>
+
+          <div class="overlay-actions">
+            <button class="btn-quick-view" (click)="viewProduct(product)">
+              <i class="fas fa-eye"></i> Quick Look
+            </button>
+          </div>
+        </div>
+
+        <div class="card-details">
+          <small class="artisan-name">
+            <i class="fas fa-store-alt me-1"></i> {{ product.shopName }}
+          </small>
+          <div class="product-name" [title]="product.name">{{ product.name }}</div>
+          <div class="rating">
+            <i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i><i class="fas fa-star-half-alt text-warning"></i>
+            <span>(4.5)</span>
+          </div>
+          <div class="price-row">₱{{ product.price }}</div>
+          <div class="card-bottom-actions">
+            <button class="btn-cart" (click)="addToCart(product)">
+              <i class="fas fa-cart-plus"></i> Save
+            </button>
+            <button class="btn-buy" (click)="openMessageModal(product)">
+              <i class="fas fa-comment-dots"></i> Message
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Maker's Magic. Bringing local talent to your home.</p>
+  </footer>
+</div>
+
+<!-- ✅ FULLY FIXED COMPACT MODAL -->
+<div class="modal fade" id="viewProductModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content overflow-hidden border-0 shadow-lg" style="max-height: 95vh;">
+      <div class="modal-body p-0">
+        <!-- Close Button -->
+        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" style="z-index: 20;"></button>
+        
+        <div class="row g-0">
+          
+          <!-- 1. LEFT SIDE: Image & Local Trust -->
+          <div class="col-lg-5 bg-white border-end d-flex flex-column">
+            <!-- Image Area -->
+            <div class="position-relative bg-light d-flex align-items-center justify-content-center" style="min-height: 300px; max-height: 400px;">
+               <div class="position-absolute top-0 start-0 m-3 badge bg-warning text-dark shadow-sm px-3 py-2 rounded-pill fw-bold" 
+                    *ngIf="selectedProduct?.isBoosted" style="z-index: 5;">
+                 <i class="fas fa-crown me-1"></i> ARTISAN SPOTLIGHT
+               </div>
+               <img *ngIf="selectedProduct?.imageUrl" [src]="selectedProduct.imageUrl" 
+                    class="img-fluid" style="max-height: 400px; object-fit: contain;" />
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="p-4 border-top">
+              <div class="row g-2 mb-4">
+                <div class="col-6">
+                  <button class="btn btn-outline-dark w-100 py-3 fw-bold" (click)="addToCart(selectedProduct)">
+                    <i class="fas fa-cart-plus me-1"></i> Save Item
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button class="btn btn-primary w-100 py-3 fw-bold" (click)="openMessageModal(selectedProduct)">
+                    <i class="fas fa-comment-dots me-1"></i> Message
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cebu Trust Section -->
+              <div class="trust-badges pt-2">
+                <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.65rem; letter-spacing: 1px;">Local Cebu Service</h6>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <div class="icon-circle bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width:32px; height:32px; flex-shrink:0;">
+                    <i class="fas fa-motorcycle" style="font-size: 0.8rem;"></i>
+                  </div>
+                  <div>
+                    <p class="mb-0 fw-bold" style="font-size: 0.8rem;">Local Delivery</p>
+                    <p class="text-muted mb-0" style="font-size: 0.7rem;">Maxim, Move It, or Lalamove (Cebu Only)</p>
+                  </div>
+                </div>
+                <!-- 2. Protection -->
+                  <div class="d-flex align-items-center gap-3 mb-3">
+                  <div class="icon-circle bg-success bg-opacity-10 text-success p-2 rounded-circle" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <i class="fas fa-handshake"></i>
+                 </div>
+                  <div>
+                    <p class="mb-0 fw-bold small">Direct to Maker</p>
+                     <p class="text-muted mb-0" style="font-size: 0.7rem;">Pay the rider or the seller directly. Safe and local transactions.</p>
+                     </div>
+                  </div>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="icon-circle bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width:32px; height:32px; flex-shrink:0;">
+                    <i class="fas fa-map-marker-alt" style="font-size: 0.8rem;"></i>
+                  </div>
+                  <div>
+                    <p class="mb-0 fw-bold" style="font-size: 0.8rem;">Proudly Cebuano</p>
+                    <p class="text-muted mb-0" style="font-size: 0.7rem;">Supporting local makers in Cebu City & provinces.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div> <!-- END LEFT SIDE -->
+
+          <!-- 2. RIGHT SIDE: Title, Description, and Reviews -->
+          <div class="col-lg-7 d-flex flex-column bg-white" style="max-height: 95vh; overflow-y: auto;">
+            <div class="p-4 p-lg-5">
+              
+              <!-- Badges & Shop Name -->
+              <div class="d-flex align-items-center mb-2 gap-2">
+                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 small">Handmade</span>
+                <a href="javascript:void(0)" class="fw-bold text-dark text-decoration-none">
+                  <i class="fas fa-store text-primary me-1"></i> {{ selectedProduct?.shopName }}
+                </a>
+              </div>
+
+              <!-- Product Info -->
+              <h2 class="fw-bold mb-1">{{ selectedProduct?.name }}</h2>
+              <h1 class="text-primary fw-bold mb-4">₱{{ selectedProduct?.price }}</h1>
+
+              <!-- Description -->
+              <div class="mb-4">
+                <h6 class="fw-bold text-uppercase text-muted small mb-2">About this item</h6>
+                <p class="text-secondary" style="line-height: 1.6;">
+                  {{ selectedProduct?.description || 'No description provided.' }}
+                </p>
+              </div>
+
+              <!-- Handpicked Section -->
+              <div class="border-top pt-4 mb-4" *ngIf="recommendedProducts.length > 0">
+                <h6 class="fw-bold mb-3 small"><i class="fas fa-magic text-primary me-2"></i> Handpicked for You</h6>
+                <div class="row g-2">
+                  <div class="col-4" *ngFor="let rec of recommendedProducts">
+                    <div class="card border shadow-sm h-100" (click)="viewProduct(rec); $event.stopPropagation();" style="cursor: pointer;">
+                      <img [src]="rec.imageUrl" class="card-img-top" style="height: 70px; object-fit: cover;">
+                      <div class="p-2 text-center" style="font-size: 0.7rem; font-weight: 600;">{{ rec.name }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reviews Section -->
+              <div class="border-top pt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                   <h6 class="fw-bold mb-0 small">Customer Reviews</h6>
+                   <button class="btn btn-sm btn-dark rounded-pill px-3" (click)="openReviewModal()">
+                      <i class="fas fa-pen me-1"></i> Review
+                   </button>
+                </div>
+                
+                <div class="bg-light rounded-3 p-3">
+                  <div *ngFor="let review of selectedProduct?.reviews" class="mb-2 pb-2 border-bottom last-no-border">
+                     <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold" style="font-size: 0.75rem;">{{ review.user }}</span>
+                        <span class="text-warning" style="font-size: 0.7rem;"><i class="fas fa-star"></i> {{ review.rating }}</span>
+                     </div>
+                     <p class="text-muted mb-0" style="font-size: 0.75rem;">{{ review.comment }}</p>
+                  </div>
+                  <div *ngIf="!selectedProduct?.reviews || selectedProduct?.reviews?.length === 0" class="text-center py-2 text-muted small">
+                     No reviews yet.
+                  </div>
+                </div>
+              </div>
+
+            </div> <!-- End Padding Container -->
+          </div> <!-- END RIGHT SIDE -->
+
+        </div> <!-- End Row -->
+      </div> <!-- End Modal Body -->
+    </div> <!-- End Modal Content -->
+  </div> <!-- End Modal Dialog -->
+</div> <!-- END VIEW PRODUCT MODAL -->
+
+<!-- ✅ WRITE REVIEW MODAL (Independent sibling modal) -->
+<div class="modal fade" id="writeReviewModal" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Write a Review</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4 text-center">
+        <div class="mb-4">
+          <i class="fa-star fs-1 mx-1" style="cursor: pointer;"
+             *ngFor="let s of [1,2,3,4,5]" 
+             [ngClass]="s <= reviewRating ? 'fas text-warning' : 'far text-muted opacity-50'"
+             (click)="setRating(s)"></i>
+        </div>
+        <textarea class="form-control border-0 bg-light mb-3" rows="4" placeholder="Your experience..." [(ngModel)]="reviewText"></textarea>
+        <button class="btn btn-primary w-100 py-3 rounded-3 fw-bold" (click)="submitReview()">Submit Review</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ OTHER WIDGETS -->
+<div class="chat-widget-container">
+  <button class="chat-toggle-btn shadow-lg" (click)="toggleChat()">
+    <i class="fas fa-comment-dots"></i>
+    <span class="badge bg-danger rounded-pill position-absolute" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+  </button>
+  <!-- Chat content goes here if isChatOpen is true -->
+</div>
+
+<!-- Image Viewer -->
+<div class="image-viewer-overlay" *ngIf="viewingFullImage" (click)="closeImageViewer()">
+  <div class="viewer-content">
+    <img [src]="viewingFullImage" class="full-res-img shadow-lg">
+  </div>
+</div>
+
+<router-outlet></router-outlet>

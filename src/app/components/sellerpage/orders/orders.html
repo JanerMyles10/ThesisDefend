@@ -1,0 +1,86 @@
+<div class="container">
+  <div class="orders-container" *ngIf="shopStatus !== 'Disabled'; else disabledShop">
+  <div class="header">
+    <h1>Order History</h1>
+    <p>View your complete transaction history</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-number">{{ totalOrders }}</div>
+      <div class="stat-label">Total Orders</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">₱{{ totalAmount.toFixed(2) }}</div>
+      <div class="stat-label">Total Earned</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ completedOrders }}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Seller ID</th>
+          <th>Buyer ID</th>
+          <th>Product Name</th>
+          <th>Quantity</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let o of orders">
+          <td><span class="id-badge">{{ o.sellerId }}</span></td>
+          <td><span class="id-badge">{{ o.buyerName }}</span></td>
+          <td>{{ o.productName }}</td>
+          <td><span class="quantity">{{ o.quantity }}</span></td>
+          <td class="total">₱{{ o.total }}</td>
+          <td>
+            <span class="status"
+                  [ngClass]="{
+                    'delivered': o.status === 'Completed',
+                    'pending': o.status !== 'Completed'
+                  }">
+              {{ o.status }}
+            </span>
+          </td>
+          <td>{{ o.createdAt | date:'mediumDate' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+  <ng-template #disabledShop>
+    <div class="disabled-notice-container">
+      <div class="disabled-card">
+        <div class="alert-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h1>Your Shop is Disabled</h1>
+        <p class="shop-name-label">Shop: <strong>{{ shopName }}</strong></p>
+        
+        <div class="notice-box">
+          <p>The administrator has temporarily disabled your shop due to policy violations or pending verification.</p>
+          <p class="status-badge">Current Status: <span class="badge bg-danger">Disabled</span></p>
+        </div>
+
+        <p class="support-text">If you believe this is a mistake, please contact our support team.</p>
+        
+        <div class="action-buttons">
+          <button class="btn btn-dark" (click)="checkShopStatus()">
+            <i class="fas fa-sync-alt"></i> Refresh Status
+          </button>
+          <a routerLink="/homeprod" class="btn btn-outline-secondary">
+            <i class="fas fa-home"></i> Back to Marketplace
+          </a>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>
+
