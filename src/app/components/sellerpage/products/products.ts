@@ -13,26 +13,18 @@ declare var bootstrap: any;
   styleUrl: './products.css'
 })
 export class Products implements OnInit {
-  // --- Shop Status Variables ---
+  // --- NEW: Shop Status Variables ---
   shopStatus: string = 'Approved';
   shopName: string = '';
 
-  // --- Variables for Adding Products ---
-  // Added isCustomizable here to track the toggle state
-  newProduct: any = {
-    name: '',
-    price: null,
-    size: '',
-    description: '',
-    image: null,
-    isCustomizable: false
-  };
+  // Variables for Adding Products
+  newProduct: any = { name: '', price: null, size: '', description: '', image: null };
 
-  // --- Variables for Listing ---
+  // Variables for Listing
   sellerProducts: any[] = [];
   currentOwnerId: string | null = null;
 
-  // --- Variables for Editing ---
+  // Variables for Editing
   productToEdit: any = {};
   editImageFile: File | null = null;
 
@@ -48,17 +40,22 @@ export class Products implements OnInit {
     this.loadSellerProducts();
   }
 
-  // --- FETCH SHOP STATUS ---
+  // --- NEW: FETCH SHOP STATUS ---
   checkShopStatus() {
+    // FIX: Use currentOwnerId (not currentUserId)
     if (!this.currentOwnerId) return;
 
     this.productService.getShopByOwner(this.currentOwnerId).subscribe({
       next: (shop) => {
+        // If shop exists, use its status. If not found, default to 'Approved'
         this.shopStatus = shop ? shop.status : 'Approved';
         this.shopName = shop ? shop.shopName : 'My Shop';
       },
       error: (err) => {
+        // This confirms the fix is running in your console
         console.warn("Products Page: API Error (likely 404), bypassing lockout.", err);
+
+        // FORCE 'Approved' so the "Disabled" screen disappears
         this.shopStatus = 'Approved';
       }
     });
@@ -87,7 +84,7 @@ export class Products implements OnInit {
 
   // --- SAVE PRODUCT ---
   saveProduct() {
-    if (this.shopStatus === 'Disabled') return;
+    if (this.shopStatus === 'Disabled') return; // Extra security
 
     if (!this.newProduct.name || !this.newProduct.price || !this.newProduct.image) {
       alert('Please fill in Name, Price and Image.');
@@ -101,21 +98,10 @@ export class Products implements OnInit {
     formData.append('ownerId', this.currentOwnerId!);
     formData.append('image', this.newProduct.image);
 
-    // ✅ CRITICAL: Append the customization status to the form data
-    formData.append('isCustomizable', String(this.newProduct.isCustomizable));
-
     this.productService.addProduct(formData).subscribe({
       next: () => {
         alert('✅ Product Added Successfully!');
-        // Reset form including the customization toggle
-        this.newProduct = {
-          name: '',
-          price: null,
-          size: '',
-          description: '',
-          image: null,
-          isCustomizable: false
-        };
+        this.newProduct = { name: '', price: null, size: '', description: '', image: null };
         const modalEl = document.getElementById('addProductModal');
         bootstrap.Modal.getInstance(modalEl!)?.hide();
         this.loadSellerProducts();
@@ -126,7 +112,6 @@ export class Products implements OnInit {
 
   // --- EDIT PRODUCT ---
   openEditModal(product: any) {
-    // Spread the product so we include the existing isCustomizable value
     this.productToEdit = { ...product };
     this.editImageFile = null;
     const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
@@ -145,10 +130,6 @@ export class Products implements OnInit {
     formData.append('name', this.productToEdit.name);
     formData.append('price', this.productToEdit.price);
     formData.append('description', this.productToEdit.description);
-
-    // ✅ ADD THIS: Allow updating the customization status during edit
-    formData.append('isCustomizable', String(this.productToEdit.isCustomizable));
-
     if (this.editImageFile) formData.append('image', this.editImageFile);
 
     this.productService.updateProduct(this.productToEdit._id, formData).subscribe({

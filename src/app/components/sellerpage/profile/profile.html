@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div class="container-fluid g-0 bg-white">
   <ng-container *ngIf="shopStatus !== 'Disabled'; else disabledShop">
     <div class="row g-0">
@@ -57,10 +58,66 @@
           <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
             <span class="small fw-bold">Security & Password</span>
             <button class="btn btn-sm btn-outline-dark">Change</button>
+=======
+<div class="container-fluid py-4 px-4 bg-light min-vh-100">
+  <ng-container *ngIf="shopStatus !== 'Disabled'; else disabledShop">
+  <div class="row g-4">
+    
+    <!-- LEFT COLUMN: Profile Summary -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body text-center p-4">
+          <!-- Profile Image -->
+          <div class="position-relative d-inline-block mx-auto mb-3">
+            <img [src]="seller.profilePic" class="rounded-circle border border-4 border-white shadow" width="130" height="130" style="object-fit: cover;">
+            <label for="fileInput" class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 shadow" *ngIf="isEditing">
+              <i class="fas fa-camera"></i>
+            </label>
+            <input type="file" id="fileInput" class="d-none" (change)="onFileSelected($event)">
+          </div>
+          
+          <h4 class="fw-bold mb-1 text-dark">{{ seller.shopName || 'Your Shop Name' }}</h4>
+          <p class="text-muted small mb-4">
+            <i class="fas fa-map-marker-alt text-danger me-1"></i> {{ seller.location }}
+          </p>
+          
+          <!-- Action Button -->
+          <div class="d-grid gap-2">
+            <button class="btn btn-lg py-2 shadow-sm" [ngClass]="isEditing ? 'btn-success' : 'btn-primary'" (click)="toggleEdit()">
+              <i class="fas" [ngClass]="isEditing ? 'fa-save me-2' : 'fa-user-edit me-2'"></i> 
+              {{ isEditing ? 'Save My Profile' : 'Edit My Profile' }}
+            </button>
+          </div>
+
+          <hr class="my-4 opacity-25">
+
+          <!-- Account Stats -->
+          <div class="text-start">
+            <p class="text-uppercase small fw-bold text-muted mb-3">Shop Status</p>
+            <div class="d-flex align-items-center mb-3">
+              <div class="status-icon bg-primary-subtle text-primary me-3">
+                <i class="fas fa-calendar-alt"></i>
+              </div>
+              <div>
+                <div class="text-muted x-small">Member Since</div>
+                <div class="fw-bold small">{{ seller.memberSince }}</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center">
+              <div class="status-icon bg-success-subtle text-success me-3">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div>
+                <div class="text-muted x-small">Account Type</div>
+                <div class="fw-bold text-success small">Verified Artisan</div>
+              </div>
+            </div>
+>>>>>>> 8561a83f1acbf51f9f42b443d8adaf378844b608
           </div>
         </div>
       </div>
     </div>
+<<<<<<< HEAD
   </ng-container>
 
   <ng-template #disabledShop>
@@ -74,3 +131,114 @@
     </div>
   </ng-template>
 </div>
+=======
+  
+
+    <!-- RIGHT COLUMN: Detailed Information -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        
+        <!-- Section 1: Personal Details -->
+        <div class="d-flex align-items-center mb-4">
+          <div class="section-badge me-3"><i class="fas fa-user"></i></div>
+          <h5 class="fw-bold m-0 text-dark">Personal Information</h5>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-secondary small">Seller's Full Name</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="far fa-user text-muted"></i></span>
+              <input type="text" class="form-control border-start-0" [(ngModel)]="seller.name" [disabled]="!isEditing">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-secondary small">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="far fa-envelope text-muted"></i></span>
+              <input type="email" class="form-control border-start-0" [(ngModel)]="seller.email" [disabled]="!isEditing">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-secondary small">Phone Number</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="fas fa-phone-alt text-muted"></i></span>
+              <input type="text" class="form-control border-start-0" [(ngModel)]="seller.phone" [disabled]="!isEditing">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-secondary small">Business / Shop Name</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="fas fa-store text-muted"></i></span>
+              <input type="text" class="form-control border-start-0" [(ngModel)]="seller.shopName" [disabled]="!isEditing">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Business Info -->
+        <div class="d-flex align-items-center mt-5 mb-4">
+          <div class="section-badge me-3 bg-info-subtle text-info"><i class="fas fa-map-marked-alt"></i></div>
+          <h5 class="fw-bold m-0 text-dark">Shop Location</h5>
+        </div>
+        
+        <div class="col-12">
+          <input type="text" class="form-control form-control-lg bg-light border-0" [(ngModel)]="seller.location" [disabled]="!isEditing" placeholder="Enter your full business address">
+        </div>
+
+        <!-- Section 3: Artisan Bio -->
+        <div class="d-flex align-items-center mt-5 mb-4">
+          <div class="section-badge me-3 bg-warning-subtle text-warning"><i class="fas fa-feather-alt"></i></div>
+          <h5 class="fw-bold m-0 text-dark">Artisan Bio / Story</h5>
+        </div>
+        
+        <div class="col-12">
+          <p class="text-muted small mb-2">Tell buyers the story behind your handicrafts. Mention your materials and process!</p>
+          <textarea class="form-control" rows="4" [(ngModel)]="seller.bio" [disabled]="!isEditing" 
+            placeholder="Example: I create hand-woven baskets using sustainable rattan..."></textarea>
+        </div>
+
+        <!-- Security footer -->
+        <div class="mt-5 p-3 rounded-3 bg-light d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-shield-alt text-primary fs-4 me-3"></i>
+            <div>
+              <p class="mb-0 fw-bold small">Password & Security</p>
+              <p class="mb-0 x-small text-muted">Keep your account safe by updating your password regularly.</p>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline-primary px-3 fw-bold">Change Password</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  </ng-container>
+  <ng-template #disabledShop>
+    <div class="disabled-notice-container">
+      <div class="disabled-card">
+        <div class="alert-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h1>Your Shop is Disabled</h1>
+        <p class="shop-name-label">Shop: <strong>{{ shopName }}</strong></p>
+        
+        <div class="notice-box">
+          <p>The administrator has temporarily disabled your shop due to policy violations or pending verification.</p>
+          <p class="status-badge">Current Status: <span class="badge bg-danger">Disabled</span></p>
+        </div>
+
+        <p class="support-text">If you believe this is a mistake, please contact our support team.</p>
+        
+        <div class="action-buttons">
+          <button class="btn btn-dark" (click)="checkShopStatus()">
+            <i class="fas fa-sync-alt"></i> Refresh Status
+          </button>
+          <a routerLink="/homeprod" class="btn btn-outline-secondary">
+            <i class="fas fa-home"></i> Back to Marketplace
+          </a>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>
+>>>>>>> 8561a83f1acbf51f9f42b443d8adaf378844b608

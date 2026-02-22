@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
-
 // Services
 import { ProductService } from '../../services/sellerpage';
 import { CartService } from '../../services/cart';
@@ -46,7 +45,6 @@ export class Homeproducts implements OnInit, OnDestroy {
   currentMessages: any[] = [];
   activeChatUser: any = null;
   replyText: string = '';
-  customizationNotes: string = '';
 
   private chatInterval: any;
 
@@ -223,73 +221,39 @@ export class Homeproducts implements OnInit, OnDestroy {
   //  PRODUCT ACTIONS & MODALS
   // ==========================================
   viewProduct(product: any) {
+  // 1. Update the data
   this.selectedProduct = product;
-  this.customizationNotes = ''; // <--- Reset this every time modal opens
 
+  // 2. Get the modal element
   const modalElement = document.getElementById('viewProductModal');
+
   if (modalElement) {
+    // Use getOrCreateInstance to prevent duplicate backdrops/errors
     const modalInstance = bootstrap.Modal.getOrCreateInstance(modalElement);
     modalInstance.show();
+
+    // 3. IMPORTANT: Scroll the modal content back to the top
+    // (Otherwise, if the user was at the bottom, the new product starts at the bottom)
     const scrollContainer = modalElement.querySelector('.col-lg-7');
     if (scrollContainer) {
       scrollContainer.scrollTop = 0;
     }
   }
 }
-
   addToCart(product: any) {
     this.selectedProduct = product;
     this.selectedQuantity = 1;
+    new bootstrap.Modal(document.getElementById('addToCartModal')).show();
+  }
 
-    const modalElement = document.getElementById('addToCartModal');
-    if (modalElement) {
-      // Use getOrCreateInstance instead of 'new' to prevent backdrop ghosting
-      const modalInstance = bootstrap.Modal.getOrCreateInstance(modalElement);
-      modalInstance.show();
-    } else {
-      console.warn("addToCartModal not found in HTML!");
+  confirmAddToCart() {
+    if (this.selectedProduct) {
+      this.cartService.addToCart({ ...this.selectedProduct, quantity: this.selectedQuantity, userEmail: this.userEmail });
+      const modal = bootstrap.Modal.getInstance(document.getElementById('addToCartModal'));
+      if (modal) modal.hide();
+      this.showToast('Saved Item!');
     }
   }
-
- confirmAddToCart() {
-  if (this.selectedProduct && this.userEmail) {
-    const cartData = {
-      userEmail: this.userEmail,
-      productId: this.selectedProduct._id,
-      name: this.selectedProduct.name,
-      ownerId: this.selectedProduct.ownerId,
-      price: this.selectedProduct.price,
-      imageUrl: this.selectedProduct.imageUrl,
-      shopName: this.selectedProduct.shopName,
-      quantity: this.selectedQuantity,
-      customNote: this.selectedProduct.isCustomizable ? this.customizationNotes : ''
-    };
-
-    // 1. You MUST subscribe or the request is never sent
-    this.cartService.addToCart(cartData).subscribe({
-      next: (response) => {
-        console.log('Success! Data is now in MongoDB:', response);
-        this.showToast('Item Saved to Cart!');
-
-        // 2. Fix the "Blocked aria-hidden" error
-        const modalElement = document.getElementById('addToCartModal');
-        if (modalElement) {
-          const modalInstance = bootstrap.Modal.getOrCreateInstance(modalElement);
-
-          // Remove focus from the button so it doesn't conflict with aria-hidden
-          if (document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur();
-          }
-
-          modalInstance.hide();
-        }
-      },
-      error: (err) => {
-        console.error('Request failed. Check Network Tab:', err);
-      }
-    });
-  }
-}
 
   openMessageModal(product: any) {
     this.selectedProduct = product;
