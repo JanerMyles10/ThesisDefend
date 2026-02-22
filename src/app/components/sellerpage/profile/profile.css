@@ -1,0 +1,47 @@
+/* Remove all background spacing */
+.container-fluid {
+    padding: 0 !important;
+}
+
+/* Tight Inputs */
+.compact-input {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 6px 10px; /* Reduced padding */
+    font-size: 0.85rem;
+    height: auto;
+    background-color: #fff;
+}
+
+/* Remove "Box" appearance when disabled */
+.compact-input:disabled {
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    color: #000;
+    font-weight: 500;
+}
+
+/* Tighten Typography */
+.x-small {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 2px;
+}
+
+h5, h6 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+/* Remove card/shadow artifacts */
+.card, .shadow, .shadow-sm {
+    display: none !important; /* Forces removal of any leftover box classes */
+}
+
+/* Buttons compact */
+.btn-sm {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+}

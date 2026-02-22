@@ -1,0 +1,100 @@
+/* Card Styling */
+.product-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
+/* Image Overlay (Edit/Delete Buttons) */
+.product-card .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.product-card:hover .overlay {
+    opacity: 1;
+}
+
+/* Empty State Border */
+.border-dashed {
+    border: 2px dashed #dee2e6 !important;
+}
+
+/* Cursor Pointer */
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.hover-effect:hover {
+    background-color: #e9ecef !important;
+}
+.disabled-notice-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+    padding: 20px;
+}
+
+.disabled-card {
+    background: white;
+    max-width: 500px;
+    width: 100%;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+    border-top: 6px solid #dc3545;
+}
+
+.alert-icon {
+    font-size: 4rem;
+    color: #dc3545;
+    margin-bottom: 15px;
+}
+
+.disabled-card h1 {
+    font-weight: 800;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.shop-name-label {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.notice-box {
+    background: #fff5f5;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    border: 1px solid #ffebeb;
+}
+
+.status-badge {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.support-text {
+    font-size: 0.9rem;
+    color: #777;
+    margin-bottom: 30px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}

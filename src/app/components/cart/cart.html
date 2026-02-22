@@ -1,0 +1,68 @@
+<div class="cart-wrapper py-5 bg-light min-vh-100">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <h2 class="fw-bold mb-0">Saved Treasures</h2>
+        <p class="text-muted mb-0">Items you're keeping an eye on</p>
+    </div>
+      <button (click)="goBack()" class="btn btn-outline-dark btn-sm rounded-pill">
+        <i class="fas fa-arrow-left me-2"></i>Continue Browsing
+      </button>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-8">
+        <div *ngIf="savedItems.length === 0" class="card border-0 shadow-sm rounded-4 p-5 text-center">
+          <i class="fas fa-heart fa-3x text-light mb-3"></i>
+          <h4>Your list is empty</h4>
+          <p class="text-muted">Start saving items you love to see them here.</p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 mb-3" *ngFor="let item of savedItems">
+          <div class="card-body p-3">
+            <div class="row align-items-center">
+              <div class="col-md-2 col-4">
+                <img [src]="item.imageUrl" class="img-fluid rounded-3" [alt]="item.name">
+              </div>
+              <div class="col-md-6 col-8">
+                <small class="text-primary fw-bold text-uppercase" style="font-size: 0.7rem;">{{item.shopName}}</small>
+                <h5 class="mb-1 fw-bold">{{item.name}}</h5>
+                <p class="text-muted small mb-0" *ngIf="item.customNote">
+                  <i class="fas fa-magic me-1"></i> Note: {{item.customNote}}
+                </p>
+              </div>
+              <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <div class="h5 fw-bold mb-2">₱{{item.price | number}}</div>
+                <div class="d-flex justify-content-md-end gap-2">
+                  <button class="btn btn-light btn-sm rounded-circle" (click)="removeItem(item._id)">
+                    <i class="fas fa-trash-alt text-danger"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4" *ngIf="savedItems.length > 0">
+        <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 100px;">
+          <h5 class="fw-bold mb-4">Order Summary</h5>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Items ({{savedItems.length}})</span>
+            <span>₱{{totalPrice | number}}</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between mb-4 h5 fw-bold">
+            <span>Estimated Total</span>
+            <span class="text-primary">₱{{totalPrice | number}}</span>
+          </div>
+
+          <button (click)="contactSellersForOrder()" class="btn btn-dark w-100 py-3 rounded-3 fw-bold">
+            <i class="fas fa-paper-plane me-2"></i>Send Order to Seller
+          </button>
+          <p class="text-muted small mt-3 text-center">
+            <i class="fas fa-info-circle me-1"></i> This will start a chat with the seller to finalize your order.
+          </p>
+        </div>
+</div>
+</div>

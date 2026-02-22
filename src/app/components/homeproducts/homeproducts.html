@@ -1,0 +1,238 @@
+<div class="page-wrapper">
+
+  <div class="container-fluid top-header">
+    <div class="logo">
+      <h1>Maker's Magic ✨</h1>
+    </div>
+  </div>
+
+  <div class="sticky-nav">
+    <div class="nav-container">
+      <div class="user-menu">
+        <div class="user-toggle">
+          <i class="fas fa-user-circle" style="font-size: 1.5rem; margin-right: 5px;"></i>
+          <span>{{ name || 'Guest' }}</span> <i class="fas fa-caret-down"></i>
+        </div>
+        <div class="user-dropdown">
+          <a routerLink="/profile"><i class="fas fa-user-circle"></i> My Profile</a>
+          <a routerLink="/mypurchases"><i class="fas fa-money-check-dollar"></i> My Purchases</a>
+          <a *ngIf="isSeller" routerLink="/seller/dash"><i class="fas fa-store"></i> Your Shop</a>
+          <a *ngIf="!isSeller" routerLink="/create-shop"><i class="fas fa-store"></i> Create Shop</a>
+          <a href="javascript:void(0)" (click)="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" class="searchTerm" [(ngModel)]="searchTerm" placeholder="Search for handmade treasures...">
+        <button type="submit" class="searchButton">
+          <i class="fa fa-search"></i>
+        </button>
+      </div>
+
+      <div class="cart-icon" (click)="updateCart()">
+        <div class="icon-wrapper">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="cart-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+        </div>
+        <span class="cart-text">Save Item</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-section">
+    <div class="hero-content">
+      <h2>Handcrafted with Love</h2>
+      <p>Support local artisans and find unique gifts.</p>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div *ngIf="filteredProducts.length === 0" class="no-results">
+      <i class="fas fa-search"></i>
+      <h3>No products found</h3>
+      <p>We couldn't find any items matching "{{ searchTerm }}".</p>
+      <button class="btn-clear" (click)="searchTerm = ''">Clear Search</button>
+    </div>
+
+    <section class="products-grid" *ngIf="filteredProducts.length > 0">
+      <div class="product-card"
+           *ngFor="let product of filteredProducts; let i = index"
+           [class.spotlight-card]="product.isBoosted">
+
+        <div class="card-image position-relative">
+          <img [src]="product.imageUrl" [alt]="product.name" />
+
+          <span *ngIf="product.isCustomizable" class="position-absolute top-0 start-0 m-2 badge rounded-pill bg-info shadow-sm">
+            <i class="fas fa-magic me-1"></i> Customizable
+          </span>
+
+          <button class="status-icon-btn boosted" *ngIf="product.isBoosted">
+            <i class="fas fa-rocket"></i>
+          </button>
+
+          <div class="overlay-actions">
+            <button class="btn-quick-view" (click)="viewProduct(product)">
+              <i class="fas fa-eye"></i> Quick Look
+            </button>
+          </div>
+        </div>
+
+        <div class="card-details">
+          <small class="artisan-name">
+            <i class="fas fa-store-alt me-1"></i> {{ product.shopName }}
+          </small>
+          <div class="product-name" [title]="product.name">{{ product.name }}</div>
+          <div class="rating">
+            <i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i><i class="fas fa-star-half-alt text-warning"></i>
+            <span>(4.5)</span>
+          </div>
+          <div class="price-row">₱{{ product.price }}</div>
+          <div class="card-bottom-actions">
+            <button class="btn-cart" (click)="addToCart(product)">
+              <i class="fas fa-cart-plus"></i> Save
+            </button>
+            <button class="btn-buy" (click)="openMessageModal(product)">
+              <i class="fas fa-comment-dots"></i> Message
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Maker's Magic. Bringing local talent to your home.</p>
+  </footer>
+</div>
+
+<div class="modal fade" id="viewProductModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content overflow-hidden border-0 shadow-lg" style="max-height: 95vh;">
+      <div class="modal-body p-0">
+        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" style="z-index: 20;"></button>
+        <div class="row g-0">
+
+          <div class="col-lg-5 bg-white border-end d-flex flex-column">
+            <div class="position-relative bg-light d-flex align-items-center justify-content-center" style="min-height: 300px; max-height: 400px;">
+               <div class="position-absolute top-0 start-0 m-3 badge bg-warning text-dark shadow-sm px-3 py-2 rounded-pill fw-bold"
+                    *ngIf="selectedProduct?.isBoosted" style="z-index: 5;">
+                 <i class="fas fa-crown me-1"></i> ARTISAN SPOTLIGHT
+               </div>
+               <img *ngIf="selectedProduct?.imageUrl" [src]="selectedProduct.imageUrl" class="img-fluid" style="max-height: 400px; object-fit: contain;" />
+            </div>
+            <div class="p-4 border-top">
+              <div class="row g-2 mb-4">
+                <div class="col-6">
+                  <button class="btn btn-outline-dark w-100 py-3 fw-bold" (click)="addToCart(selectedProduct)">
+                    <i class="fas fa-cart-plus me-1"></i> Save Item
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button class="btn btn-primary w-100 py-3 fw-bold" (click)="openMessageModal(selectedProduct)">
+                    <i class="fas fa-comment-dots me-1"></i> Message
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-7 d-flex flex-column bg-white" style="max-height: 95vh; overflow-y: auto;">
+            <div class="p-4 p-lg-5">
+              <h2 class="fw-bold mb-1">{{ selectedProduct?.name }}</h2>
+              <h1 class="text-primary fw-bold mb-4">₱{{ selectedProduct?.price }}</h1>
+              <p class="text-secondary">{{ selectedProduct?.description || 'No description provided.' }}</p>
+
+              <div *ngIf="selectedProduct?.isCustomizable" class="mt-4 p-3 bg-light border-start border-primary border-4 rounded shadow-sm">
+                <small class="text-muted d-block mt-2">
+                  * Note: This artisan accepts custom requests for this specific item.
+                </small>
+              </div>
+              <div class="border-top pt-4 mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                   <h6 class="fw-bold mb-0 small">Customer Reviews</h6>
+                   <button class="btn btn-sm btn-dark rounded-pill px-3" (click)="openReviewModal()">Review</button>
+                </div>
+
+                <div *ngIf="!selectedProduct?.reviews?.length" class="text-center py-2 text-muted small">No reviews yet.</div>
+
+                <div *ngFor="let review of selectedProduct?.reviews" class="mb-3 pb-3 border-bottom last-child-border-0">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-bold small">{{ review.user }}</span>
+                        <span class="text-muted small">{{ review.date | date:'shortDate' }}</span>
+                    </div>
+                    <div class="text-warning small mb-1">
+                        <i class="fas fa-star" *ngFor="let star of [].constructor(review.rating)"></i>
+                    </div>
+                    <p class="small text-secondary mb-0">{{ review.comment }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addToCartModal" tabindex="-1" aria-labelledby="addToCartLabel">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold" id="addToCartLabel">Quantity</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <input type="number" class="form-control text-center mx-auto mb-3"
+               style="width: 100px; font-size: 1.2rem;"
+               [(ngModel)]="selectedQuantity" min="1">
+        <button class="btn btn-primary w-100 py-2 fw-bold" (click)="confirmAddToCart()">
+          Confirm & Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="messageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">Send a Message</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex align-items-center mb-3 bg-light p-2 rounded">
+            <img [src]="selectedProduct?.imageUrl" width="40" height="40" class="rounded me-2">
+            <span class="small fw-bold">{{ selectedProduct?.name }}</span>
+        </div>
+        <textarea class="form-control border-0 bg-light" rows="4" [(ngModel)]="messageText" placeholder="Ask a question..."></textarea>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-primary w-100 py-2 fw-bold" (click)="sendMessage()">Send Message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="writeReviewModal" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Write a Review</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4 text-center">
+        <div class="mb-4">
+          <i class="fa-star fs-1 mx-1" style="cursor: pointer;"
+             *ngFor="let s of [1,2,3,4,5]"
+             [ngClass]="s <= reviewRating ? 'fas text-warning' : 'far text-muted opacity-50'"
+             (click)="setRating(s)"></i>
+        </div>
+        <textarea class="form-control border-0 bg-light mb-3" rows="4" placeholder="Your experience..." [(ngModel)]="reviewText"></textarea>
+        <button class="btn btn-primary w-100 py-3 rounded-3 fw-bold" (click)="submitReview()">Submit Review</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<router-outlet></router-outlet>
