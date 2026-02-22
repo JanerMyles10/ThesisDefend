@@ -28,10 +28,6 @@
     "@angular/build": "^20.0.2",
     "@angular/cli": "^20.0.2",
     "@angular/compiler-cli": "^20.0.0",
-<<<<<<< HEAD
-    "@types/bootstrap": "^5.2.10",
-=======
->>>>>>> 8561a83f1acbf51f9f42b443d8adaf378844b608
     "@types/jasmine": "~5.1.0",
     "jasmine-core": "~5.7.0",
     "karma": "~6.4.0",
